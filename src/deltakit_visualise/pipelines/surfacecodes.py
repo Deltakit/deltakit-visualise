@@ -23,10 +23,13 @@ class PatchVisualisationPipeline(ConfigurablePipeline[VisualisationConfiguration
     """2D patch visualisation pipeline.
 
     Passes (in order):
-    - VisualiseSurfaceCodes: terminal pass — generates patch/plaquette data and
-      stores it on the module under SURFACE_CODES_DATA.
 
-    Output schema: list[PatchVisualisationItem]
+    - LowerPatchDeclaration: lowers each patch declaration to its qubits.
+    - PatchToPlaquettes: replaces the logical assembly operations with plaquette operations.
+    - VisualiseSurfaceCodes: terminal pass — generates patch/plaquette data and
+      stores it on the module under ``PATCH_VISUALISATION_DATA``.
+
+    Output schema: ``list[PatchVisualisationItem]``.
     """
 
     name = "visualise-patch-pipeline"

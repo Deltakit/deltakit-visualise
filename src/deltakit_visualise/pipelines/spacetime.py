@@ -22,12 +22,13 @@ class SpacetimePipeline(ConfigurablePipeline[VisualisationConfiguration]):
     ``SpaceTimeVisualisationItem`` objects.
 
     Passes (in order):
+
     - AssignId: shared infrastructure — assigns unique IDs to operations.
     - InsertHeight: assigns temporal ordering (z-axis) to each operation.
-    - VisualiseSpacetime: terminal pass — generates SurfaceData / SidesData and
-      stores it on the module under VISUALISE_SPACETIME_DATA.
+    - VisualiseSpacetime: terminal pass — generates the visualisation items and
+      stores them on the module under ``VISUALISE_SPACETIME_DATA``.
 
-    Output schema: list[SpaceTimeVisualisationItem] (SurfaceData | SidesData)
+    Output schema: ``list[SpaceTimeVisualisationItem]``.
     """
 
     name = "visualise-spacetime-pipeline"
