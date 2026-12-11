@@ -230,10 +230,13 @@ class LogicalAssemblyVisualiser:
             raise RuntimeError(msg)
 
     def visualise(self) -> None:
-        """Visualise the program in the browser.
+        """Serve the spacetime and logical patch views together on ``http://127.0.0.1:8000``.
 
-        This is a convenience method that runs the spacetime visualisation
-        pipeline and opens the result in the browser.
+        This is a convenience method that runs both the spacetime and the patch
+        visualisation pipelines and serves the two views from one page. It does not
+        open a browser tab: open the address once the server is up.
+        Inside a running event loop, as in a Jupyter notebook, the server runs in a
+        background thread. Otherwise this call blocks until the server stops.
         It replaces any server previously started by another visualiser in
         this process.
         """
