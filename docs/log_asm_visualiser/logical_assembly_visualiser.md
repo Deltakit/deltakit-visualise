@@ -211,6 +211,8 @@ background thread, so the kernel is free to carry on; run from a plain script it
 The port is fixed, so only one of these servers can run at a time.
 
 ```{code-cell} ipython3
+:tags: [remove-stderr]
+
 LogicalAssemblyVisualiser.from_log_asm_ir(memory_exp_program).visualise()
 ```
 
