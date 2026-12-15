@@ -64,6 +64,11 @@ autoclass_content = "both"
 numpydoc_show_class_members = False
 autodoc_member_order = "bysource"
 
+# An API page's title gives the full dotted name of what it documents. Leave the module out of
+# the signatures and the page's table of contents, where it would not fit on one line.
+add_module_names = False
+toc_object_entries_show_parents = "hide"
+
 # Docstrings write code in single backticks, as in Markdown. Treat that as a cross-reference,
 # which falls back to code formatting when nothing matches, rather than as emphasis.
 default_role = "py:obj"

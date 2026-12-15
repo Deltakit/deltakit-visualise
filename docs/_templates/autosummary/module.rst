@@ -36,6 +36,9 @@
 
 .. rubric:: Re-exported
 
+Defined in another module, and importable from this one too. Each links to the page that
+documents it.
+
 .. autosummary::
 {% for item in api.links %}
    ~{{ item }}

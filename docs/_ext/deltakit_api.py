@@ -11,11 +11,15 @@ from our own base classes, then those it inherits from its *first-level* xDSL ba
 class met on each path up the bases, such as ``ModulePass``. What xDSL defines higher up is left to
 the xDSL documentation, which each base class name links to. Members inherited from deltakit-compile
 classes are left to the deltakit-compile documentation in the same way.
+
+Python names are long, so the pages are laid out to fit them: a signature too long for one line
+puts each parameter on a line of its own, and a dotted page title wraps after its dots.
 """
 
 from __future__ import annotations
 
 import ast
+import dataclasses
 import functools
 import importlib
 import importlib.util
@@ -25,6 +29,7 @@ import re
 from collections import defaultdict
 from typing import TYPE_CHECKING, Any
 
+from sphinx import addnodes
 from sphinx.ext.napoleon.docstring import GoogleDocstring
 from sphinx.pycode import ModuleAnalyzer
 from sphinx.util.docutils import SphinxDirective
@@ -33,7 +38,7 @@ from sphinx.util.parsing import nested_parse_to_nodes
 if TYPE_CHECKING:
     from types import ModuleType
 
-    from docutils.nodes import Node
+    from docutils.nodes import Node, document
     from sphinx.application import Sphinx
     from sphinx.config import Config
 
@@ -247,8 +252,76 @@ class ApiClass(SphinxDirective):
         return nested_parse_to_nodes(self.state, "\n".join(lines))
 
 
+# -- Signatures ------------------------------------------------------------------------------------
+
+# The longest signature, in characters as shown, that fits on one line of a class member.
+SIGNATURE_LINE_LENGTH = 58
+
+
+def _call_of(factory: object) -> str:
+    name = getattr(factory, "__qualname__", "")
+    return f"{name}()" if all(part.isidentifier() for part in name.split(".")) else "..."
+
+
+def _show_default_factories(
+    _app: Sphinx,
+    what: str,
+    _name: str,
+    obj: object,
+    _options: object,
+    signature: str | None,
+    return_annotation: str | None,
+) -> tuple[str, str | None] | None:
+    """Show a dataclass field's default factory as the call that makes the default, ``list()``.
+
+    Python shows such a default as ``<factory>``, which is not valid Python. Sphinx cannot parse a
+    signature that has one, and shows it as plain text, without links, colours or line breaks.
+    """
+    if what != "class" or not signature or not dataclasses.is_dataclass(obj):
+        return None
+    calls = iter(
+        [
+            _call_of(field.default_factory)
+            for field in dataclasses.fields(obj)
+            if field.init and field.default_factory is not dataclasses.MISSING
+        ]
+    )
+    return re.sub("<factory>", lambda _: next(calls, "..."), signature), return_annotation
+
+
+def _split_long_signatures(_app: Sphinx, doctree: document, _docname: str) -> None:
+    """Put each parameter of a signature too long for one line on a line of its own.
+
+    Sphinx's ``maximum_signature_line_length`` measures a signature as autodoc writes it, with
+    every annotation fully qualified, so it also splits short signatures. Measure it as shown.
+    """
+    for signature in doctree.findall(addnodes.desc_signature):
+        too_long = len(signature.astext()) > SIGNATURE_LINE_LENGTH
+        for parameters in signature.findall(addnodes.desc_parameterlist):
+            parameters["multi_line_parameter_list"] = too_long
+
+
+# -- Page titles -----------------------------------------------------------------------------------
+
+# The title of an API page: a dotted name, followed by the theme's link to the heading.
+DOTTED_TITLE = re.compile(r"<h1>([\w.]+\.[\w.]+)(<a class=\"headerlink\")")
+
+
+def _break_after_dots(
+    _app: Sphinx, _pagename: str, _templatename: str, context: dict[str, Any], _doctree: object
+) -> None:
+    """Let a dotted page title wrap after its dots, rather than overflow or break mid-name."""
+    if "body" in context:
+        context["body"] = DOTTED_TITLE.sub(
+            lambda m: f"<h1>{m[1].replace('.', '.<wbr>')}{m[2]}", context["body"], count=1
+        )
+
+
 def setup(app: Sphinx) -> dict[str, Any]:
     """Register the extension with Sphinx."""
     app.connect("config-inited", _add_inventory)
+    app.connect("autodoc-process-signature", _show_default_factories)
+    app.connect("doctree-resolved", _split_long_signatures)
+    app.connect("html-page-context", _break_after_dots)
     app.add_directive("api-class", ApiClass)
     return {"parallel_read_safe": True, "parallel_write_safe": True}

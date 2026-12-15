@@ -24,10 +24,13 @@ security:
 js:
     uv run dev_setup.py
 
-# Build the HTML documentation, executing every notebook page.
-# The pages render visualisations, which need the JavaScript frontend.
+# The pages render visualisations, which need the JavaScript frontend. It is downloaded only
+# when missing, so npm is needed for the first build only.
 # `--fresh-env` re-reads every page so warnings from unchanged pages are not hidden.
-docs: js
+#
+# Build the HTML documentation, executing every notebook page.
+docs:
+    @test -f src/deltakit_visualise/.js/dist/deltakit-visualise.umd.js || {{ just_executable() }} js
     uv run --group docs sphinx-build -W --fresh-env -b html docs docs/_build/html
 
 # Build the source distribution and wheel.
