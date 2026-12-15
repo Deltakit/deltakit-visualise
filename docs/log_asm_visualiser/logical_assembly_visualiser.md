@@ -19,9 +19,9 @@ spacetime diagram of the logical operations in a program, and a 2D view of the p
 up a single logical patch.
 
 A program is handed to the visualiser either as Python objects built with the Logical Assembly
-API (to learn more about LogASM, see
-[`logical_assembly_api.ipynb`](../../../deltakit_compile/compilation_tutorials/making_a_compiler_pass.ipynb))
-for more or as Logical Assembly IR read from a `.mlir` file.
+API (to learn more about LogASM, see the
+[Logical Assembly API guide](https://deltakit-docs.riverlane.com/projects/deltakit-compile/en/latest/logical_assembly_api/guides/logical_assembly_api.html))
+or as Logical Assembly IR read from a `.mlir` file.
 
 ```{code-cell} ipython3
 
@@ -97,7 +97,7 @@ system browser. On a remote or headless machine, use `static=False` instead, see
 *Serving the view over HTTP* below.
 
 ```{code-cell} ipython3
-LogicalAssemblyVisualiser.from_log_asm_ir(program).visualise_space_time()
+LogicalAssemblyVisualiser.from_log_asm_ir(program).visualise_space_time();
 ```
 
 ```{code-cell} ipython3
@@ -109,12 +109,12 @@ SpacetimePipeline().apply(ctx, module)
 data = get_visualisation_data(module)
 print(data["type"], "-", len(data["ops"]), "items")
 print(data["ops"][0])
-show(data)
+show(data);
 ```
 
 If you are a QEC expert you can go a step further: `deltakit-compile` lets you add a compiler pass of
 your own, which is covered in
-[`making_a_compiler_pass.ipynb`](../../../deltakit_compile/compilation_tutorials/making_a_compiler_pass.ipynb).
+[Making a compiler pass](https://deltakit-docs.riverlane.com/projects/deltakit-compile/en/latest/compilation_tutorials/making_a_compiler_pass.html).
 The same approach applies here, so a pass of yours can shape the visualisation in a different
 way. To keep using the default frontend library,
 [`deltakit-visualise`](https://www.npmjs.com/package/deltakit-visualise), follow the same data
@@ -130,7 +130,7 @@ than building it in Python. The example below renders a logical CNOT: two lattic
 measurements, through an ancilla patch, between a control and a target patch.
 
 ```{code-cell} ipython3
-LogicalAssemblyVisualiser.from_log_asm_file("cnot.mlir").visualise_space_time()
+LogicalAssemblyVisualiser.from_log_asm_file("cnot.mlir").visualise_space_time();
 ```
 
 ```{image} images/spacetime_cnot.png
@@ -147,7 +147,7 @@ runs, so interrupt the cell to stop it.
 ```LogicalAssemblyVisualiser.from_log_asm_ir(program).visualise_space_time(static=False)```
 
 ```{code-cell} ipython3
-LogicalAssemblyVisualiser.from_log_asm_ir(program).visualise_space_time() # add static=False arg
+LogicalAssemblyVisualiser.from_log_asm_ir(program).visualise_space_time();  # add static=False arg
 ```
 
 ## Visualising a single logical patch
@@ -168,7 +168,7 @@ p0 = builder.declare_patch(
 p0.prepare("Z")
 p0.measure_stabilisers(4)
 
-visualise_logical_patch(builder, p0)
+visualise_logical_patch(builder, p0);
 ```
 
 `visualise_logical_patch` on the visualiser opens the same 2D patch view on its own, without
@@ -211,6 +211,8 @@ background thread, so the kernel is free to carry on; run from a plain script it
 The port is fixed, so only one of these servers can run at a time.
 
 ```{code-cell} ipython3
+:tags: [remove-stderr]
+
 LogicalAssemblyVisualiser.from_log_asm_ir(memory_exp_program).visualise()
 ```
 
