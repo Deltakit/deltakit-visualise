@@ -255,7 +255,7 @@ class ApiClass(SphinxDirective):
 # -- Signatures ------------------------------------------------------------------------------------
 
 # The longest signature, in characters as shown, that fits on one line of a class member.
-SIGNATURE_LINE_LENGTH = 58
+SIGNATURE_LINE_LENGTH: Final[int] = 58
 
 
 def _call_of(factory: object) -> str:
