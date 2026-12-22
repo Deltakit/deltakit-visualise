@@ -42,7 +42,7 @@ if TYPE_CHECKING:
     from sphinx.application import Sphinx
     from sphinx.config import Config
 
-PACKAGE = "deltakit_visualise"
+PACKAGE: Final[str] = "deltakit_visualise"
 
 
 def _origin(obj: object) -> str:
