@@ -27,7 +27,7 @@ import inspect
 import pkgutil
 import re
 from collections import defaultdict
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Final
 
 from sphinx import addnodes
 from sphinx.ext.napoleon.docstring import GoogleDocstring
