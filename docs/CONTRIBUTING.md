@@ -126,7 +126,7 @@ just docs
 ```
 
 ```sh
-uv run --group docs sphinx-build -W -b html docs docs/_build/html
+uv run --group docs sphinx-build -W --fresh-env -b html docs docs/_build/html
 ```
 
 The generated documentation can then be viewed in any web browser.
